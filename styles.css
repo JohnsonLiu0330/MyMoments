@@ -653,6 +653,7 @@ html, body {
   padding: 14px 16px;
   background: var(--surface);
   border-bottom: 1px solid var(--line);
+  flex-shrink: 0;
 }
 
 .sheet-header h2 {
@@ -664,11 +665,18 @@ html, body {
 .header-spacer { width: 38px; }
 
 .sheet-body {
-  padding: 16px 16px calc(24px + var(--safe-bottom));
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 16px 16px calc(32px + var(--safe-bottom));
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   display: flex;
   flex-direction: column;
   gap: 14px;
+}
+
+.sheet-body > * {
+  flex-shrink: 0;
 }
 
 .stroll-body { padding: 20px 16px calc(28px + var(--safe-bottom)); }
@@ -845,6 +853,7 @@ html, body {
   border: 1px solid var(--line);
   border-radius: 14px;
   overflow: hidden;
+  flex-shrink: 0;
 }
 
 .toggle-row {
