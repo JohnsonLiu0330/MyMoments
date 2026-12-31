@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mymoments-shell-v2';
+const CACHE_NAME = 'mymoments-shell-v3';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -7,7 +7,6 @@ const SHELL_ASSETS = [
   './js/api.js',
   './js/auth-lock.js',
   './js/image-utils.js',
-  './js/zip-importer.js',
   './manifest.json',
   './icon.svg'
 ];

@@ -30,7 +30,7 @@
     lightboxIndex: 0,
     pinBuffer: '',
     lastHiddenAt: 0,
-    zipPkg: null,
+    importPkg: null,
     syncing: false
   };
 
@@ -1145,36 +1145,115 @@
       }
     });
 
-    // Stillline ZIP Importer
-    $('zipFileInput').addEventListener('change', async (e) => {
+    // Data Backup Export / Import (JSON)
+    $('btnExportJson').addEventListener('click', () => {
+      const payload = {
+        app: 'MyMoments',
+        schemaVersion: 1,
+        exportedAt: new Date().toISOString(),
+        ownerName: state.conn.userName || 'local',
+        categories: state.categories,
+        events: state.events,
+        ai_insights: state.insights
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const day = new Date().toISOString().slice(0, 10);
+      const safeOwner = (state.conn.userName || 'local').replace(/[^a-zA-Z0-9\u4e00-\u9fa5_-]/g, '') || 'local';
+      a.href = url;
+      a.download = `MyMoments_${safeOwner}_${day}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      $('backupStatus').textContent = `已匯出 ${state.events.length} 則筆記、${state.categories.length} 個分類、${state.insights.length} 則 AI 指引`;
+    });
+
+    $('importJsonInput').addEventListener('change', async (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
-      $('zipStatus').textContent = '正在解析 ZIP 備份…';
-      $('zipPreviewBox').classList.add('hidden');
+      $('backupStatus').textContent = '正在讀取備份檔…';
+      $('importPreviewBox').classList.add('hidden');
       try {
-        const pkg = await window.MyMomentsZip.inspectZip(file);
-        state.zipPkg = pkg;
-        $('zipPreviewBox').innerHTML = `
-          <div>偵測到 <strong>${pkg.events.length}</strong> 則筆記、<strong>${pkg.categories.length}</strong> 個分類、<strong>${pkg.matchedPhotos}</strong> 張對應照片。</div>
-          <button id="btnStartZipImport" type="button" class="btn-primary btn-sm">開始分批匯入</button>
+        const text = await file.text();
+        const data = JSON.parse(text);
+        const cats = Array.isArray(data.categories) ? data.categories : [];
+        const events = Array.isArray(data.events) ? data.events : (Array.isArray(data) ? data : []);
+        const insights = Array.isArray(data.ai_insights) ? data.ai_insights : [];
+        if (!events.length && !cats.length && !insights.length) {
+          throw new Error('找不到可匯入的筆記、分類或 AI 指引資料');
+        }
+        state.importPkg = { categories: cats, events, insights };
+        $('importPreviewBox').innerHTML = `
+          <div>偵測到 <strong>${events.length}</strong> 則筆記、<strong>${cats.length}</strong> 個分類、<strong>${insights.length}</strong> 則 AI 指引。</div>
+          <button id="btnStartJsonImport" type="button" class="btn-primary btn-sm">確認匯入並合併</button>
         `;
-        $('zipPreviewBox').classList.remove('hidden');
-        $('zipStatus').textContent = '';
+        $('importPreviewBox').classList.remove('hidden');
+        $('backupStatus').textContent = '';
 
-        $('btnStartZipImport').addEventListener('click', async () => {
-          if (!isConnected()) {
-            $('zipStatus').textContent = '請先設定並連線至雲端 GAS 後再匯入';
-            return;
+        $('btnStartJsonImport').addEventListener('click', async () => {
+          $('btnStartJsonImport').disabled = true;
+          const pkg = state.importPkg;
+          // 1. Merge into local state immediately (idempotent by id)
+          const catMap = {};
+          state.categories.forEach((c) => { catMap[c.id] = c; });
+          pkg.categories.forEach((c) => { if (c && c.id) catMap[c.id] = c; });
+          state.categories = Object.values(catMap);
+
+          const evMap = {};
+          state.events.forEach((ev) => { evMap[ev.id] = ev; });
+          pkg.events.forEach((ev) => { if (ev && ev.id) evMap[ev.id] = ev; });
+          state.events = Object.values(evMap);
+
+          const insMap = {};
+          state.insights.forEach((i) => { insMap[i.id] = i; });
+          pkg.insights.forEach((i) => { if (i && i.id) insMap[i.id] = i; });
+          state.insights = Object.values(insMap);
+
+          persistCache();
+          renderAll();
+
+          // 2. If connected, push in batches of 8 to GAS
+          if (isConnected()) {
+            const batchSize = 8;
+            let done = 0;
+            let failed = 0;
+            const total = pkg.events.length;
+            if (total === 0 && pkg.categories.length) {
+              const res = await window.MyMomentsAPI.batchImport(state.conn, pkg.categories, []);
+              $('backupStatus').textContent = res && res.ok ? '分類匯入完成' : '雲端匯入失敗，已先保留於本機';
+            } else {
+              for (let i = 0; i < total; i += batchSize) {
+                const slice = pkg.events.slice(i, i + batchSize);
+                try {
+                  const res = await window.MyMomentsAPI.batchImport(
+                    state.conn,
+                    i === 0 ? pkg.categories : [],
+                    slice
+                  );
+                  if (res && res.ok) {
+                    done += res.successCount || 0;
+                    failed += slice.length - (res.successCount || 0);
+                  } else {
+                    failed += slice.length;
+                  }
+                } catch (err) {
+                  failed += slice.length;
+                }
+                $('backupStatus').textContent = `雲端同步中：${Math.min(total, i + batchSize)} / ${total}（成功 ${done}，失敗 ${failed}）`;
+              }
+              await syncFromCloud(true);
+              $('backupStatus').textContent = `匯入完成：成功 ${done} 筆，失敗 ${failed} 筆`;
+            }
+          } else {
+            $('backupStatus').textContent = `已匯入至本機：${pkg.events.length} 則筆記（連線雲端後可同步）`;
           }
-          $('btnStartZipImport').disabled = true;
-          const res = await window.MyMomentsZip.runImport(state.conn, state.zipPkg, (p) => {
-            $('zipStatus').textContent = `匯入進度：${p.current} / ${p.total}（成功 ${p.done}，失敗 ${p.failed}）`;
-          });
-          $('zipStatus').textContent = `匯入完成：成功 ${res.done} 筆，失敗 ${res.failed} 筆`;
-          await syncFromCloud(true);
+          $('importPreviewBox').classList.add('hidden');
+          state.importPkg = null;
         });
       } catch (err) {
-        $('zipStatus').textContent = String(err.message || '解析失敗');
+        $('backupStatus').textContent = String(err.message || 'JSON 格式解析失敗');
       } finally {
         e.target.value = '';
       }

@@ -13,7 +13,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="apple-touch-icon" href="./icon.svg" />
-  <link rel="stylesheet" href="./styles.css?v=1.0.1" />
+  <link rel="stylesheet" href="./styles.css?v=1.0.2" />
 </head>
 <body>
   <!-- ==================== LOCK SCREEN (Hidden unless enabled & locked) ==================== -->
@@ -300,18 +300,19 @@
           </div>
         </section>
 
-        <!-- Stillline ZIP Importer -->
+        <!-- Data Backup Export / Import (JSON) -->
         <section class="settings-section">
-          <h3>舊 Stillline ZIP 匯入</h3>
-          <p class="settings-note">直接於手機或電腦解析 Stillline 匯出的 `.zip` 檔，確認筆數後分批上傳。</p>
+          <h3>資料匯出與匯入</h3>
+          <p class="settings-note">將所有筆記、分類與 AI 指引匯出為 JSON 備份檔，或從備份檔還原合併（依 ID 去重，不會重複建立）。</p>
           <div class="settings-btn-row">
+            <button id="btnExportJson" type="button" class="btn-outline btn-sm">匯出備份（JSON）</button>
             <label class="btn-outline btn-sm file-btn">
-              選擇 ZIP 備份檔
-              <input id="zipFileInput" type="file" accept=".zip,application/zip" hidden />
+              匯入備份（JSON）
+              <input id="importJsonInput" type="file" accept=".json,application/json" hidden />
             </label>
           </div>
-          <div id="zipPreviewBox" class="zip-preview hidden"></div>
-          <p id="zipStatus" class="status-text"></p>
+          <div id="importPreviewBox" class="zip-preview hidden"></div>
+          <p id="backupStatus" class="status-text"></p>
         </section>
 
         <!-- Trash -->
@@ -339,11 +340,9 @@
   <!-- Toast -->
   <div id="toast" class="toast hidden" role="status"></div>
 
-  <script src="./vendor/jszip.min.js" defer></script>
-  <script src="./js/api.js?v=1.0.0" defer></script>
-  <script src="./js/auth-lock.js?v=1.0.0" defer></script>
-  <script src="./js/image-utils.js?v=1.0.0" defer></script>
-  <script src="./js/zip-importer.js?v=1.0.0" defer></script>
-  <script src="./app.js?v=1.0.0" defer></script>
+  <script src="./js/api.js?v=1.0.2" defer></script>
+  <script src="./js/auth-lock.js?v=1.0.2" defer></script>
+  <script src="./js/image-utils.js?v=1.0.2" defer></script>
+  <script src="./app.js?v=1.0.2" defer></script>
 </body>
 </html>
