@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mymoments-shell-v3';
+const CACHE_NAME = 'mymoments-shell-v4';
 const SHELL_ASSETS = [
   './',
   './index.html',

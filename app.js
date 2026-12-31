@@ -30,6 +30,7 @@
     lightboxIndex: 0,
     pinBuffer: '',
     lastHiddenAt: 0,
+    bioInFlight: false,
     importPkg: null,
     syncing: false
   };
@@ -202,7 +203,12 @@
     } else if (cfg.mode === 'webauthn') {
       $('lockPinPane').classList.add('hidden');
       $('lockBioPane').classList.remove('hidden');
-      $('lockHint').textContent = '使用生物辨識解鎖筆記';
+      $('lockHint').textContent = '正在啟動 Face ID / Touch ID…';
+      setTimeout(() => {
+        if (!$('lockScreen').classList.contains('hidden')) {
+          triggerBioUnlock({ auto: true });
+        }
+      }, 120);
     }
     return true;
   }
@@ -235,8 +241,12 @@
     }
   }
 
-  async function triggerBioUnlock() {
+  async function triggerBioUnlock(opts) {
+    if (state.bioInFlight) return;
+    const isAuto = !!(opts && opts.auto);
+    state.bioInFlight = true;
     $('bioError').classList.add('hidden');
+    $('lockHint').textContent = '正在啟動 Face ID / Touch ID…';
     try {
       const ok = await window.MyMomentsLock.verifyBiometric();
       if (ok) {
@@ -244,8 +254,15 @@
         $('appShell').classList.remove('hidden');
       }
     } catch (err) {
-      $('bioError').textContent = '驗證未完成，請點擊按鈕重試';
-      $('bioError').classList.remove('hidden');
+      $('lockHint').textContent = isAuto
+        ? '請輕點下方按鈕進行 Face ID / Touch ID 解鎖'
+        : '驗證未完成，請點擊按鈕重試';
+      if (!isAuto) {
+        $('bioError').textContent = '請再試一次';
+        $('bioError').classList.remove('hidden');
+      }
+    } finally {
+      state.bioInFlight = false;
     }
   }
 
@@ -1121,7 +1138,7 @@
         }
       });
     });
-    $('btnBioUnlock').addEventListener('click', triggerBioUnlock);
+    $('btnBioUnlock').addEventListener('click', () => triggerBioUnlock({ auto: false }));
 
     // Add Category
     $('btnAddCategory').addEventListener('click', async () => {
