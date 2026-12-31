@@ -13,7 +13,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="apple-touch-icon" href="./icon.svg" />
-  <link rel="stylesheet" href="./styles.css?v=1.0.3" />
+  <link rel="stylesheet" href="./styles.css?v=1.0.4" />
 </head>
 <body>
   <!-- ==================== LOCK SCREEN (Hidden unless enabled & locked) ==================== -->
@@ -101,6 +101,10 @@
     <!-- Main Scrollable Content -->
     <main id="mainContent" class="main-content">
       <div id="syncBanner" class="sync-banner hidden"></div>
+      <div id="updateBanner" class="update-banner hidden" role="status">
+        <span>有新版本可用</span>
+        <button id="btnApplyUpdate" type="button" class="btn-primary btn-sm">立即更新</button>
+      </div>
       <div id="onboardingBanner" class="onboarding-card hidden">
         <p class="onboarding-title">目前為本機體驗模式</p>
         <p class="onboarding-desc">筆記會先安全存在這支手機上；到「設定」貼上 GAS 網址與 Token 後即可跨裝置同步，並開放給 AI 讀取分析。</p>
@@ -320,6 +324,16 @@
           <h3>回收桶（<span id="trashCount">0</span>）</h3>
           <div id="trashList" class="manage-list"></div>
         </section>
+
+        <!-- Version & Manual Update -->
+        <section class="settings-section">
+          <h3>版本與更新</h3>
+          <div class="settings-version-row">
+            <span id="appVersionText" class="settings-note">目前版本：v1.0.4</span>
+            <button id="btnCheckUpdate" type="button" class="btn-outline btn-sm">檢查更新</button>
+          </div>
+          <p id="updateStatus" class="status-text"></p>
+        </section>
       </div>
     </div>
   </div>
@@ -340,9 +354,9 @@
   <!-- Toast -->
   <div id="toast" class="toast hidden" role="status"></div>
 
-  <script src="./js/api.js?v=1.0.2" defer></script>
-  <script src="./js/auth-lock.js?v=1.0.2" defer></script>
-  <script src="./js/image-utils.js?v=1.0.2" defer></script>
-  <script src="./app.js?v=1.0.3" defer></script>
+  <script src="./js/api.js?v=1.0.4" defer></script>
+  <script src="./js/auth-lock.js?v=1.0.4" defer></script>
+  <script src="./js/image-utils.js?v=1.0.4" defer></script>
+  <script src="./app.js?v=1.0.4" defer></script>
 </body>
 </html>

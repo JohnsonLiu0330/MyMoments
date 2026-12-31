@@ -294,6 +294,28 @@ html, body {
   margin-bottom: 10px;
 }
 
+.update-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--accent-soft);
+  border: 1px solid rgba(44, 94, 79, 0.22);
+  border-radius: var(--radius-md);
+  padding: 10px 12px 10px 14px;
+  margin-bottom: 12px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--accent);
+}
+
+.settings-version-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
 .onboarding-card {
   background: var(--surface);
   border: 1px solid var(--line);

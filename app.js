@@ -2,6 +2,9 @@
  * MyMoments — All-in-One 極簡時間線筆記本主程式
  */
 (function () {
+  const APP_VERSION = '1.0.4';
+  const APP_CACHE_VERSION = 'mymoments-shell-v6';
+
   const KEYS = {
     CONN: 'mymoments_conn_v1',
     DATA: 'mymoments_cache_v1',
@@ -1287,14 +1290,73 @@
       updateLightbox();
     });
 
-    // Background auto-lock after 30s
+    // Background auto-lock after 30s + check for app update
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
         state.lastHiddenAt = Date.now();
-      } else if (state.lastHiddenAt && Date.now() - state.lastHiddenAt > 30000) {
-        showLockIfNeeded(true);
+      } else {
+        if (state.lastHiddenAt && Date.now() - state.lastHiddenAt > 30000) {
+          showLockIfNeeded(true);
+        }
+        checkForAppUpdate(false);
       }
     });
+
+    // Update buttons
+    $('btnApplyUpdate').addEventListener('click', applyAppUpdate);
+    $('btnCheckUpdate').addEventListener('click', () => checkForAppUpdate(true));
+  }
+
+  // ========================================================================
+  // In-App Update Detection & One-Tap Refresh
+  // ========================================================================
+
+  async function checkForAppUpdate(manual) {
+    const statusEl = $('updateStatus');
+    if (manual && statusEl) statusEl.textContent = '正在檢查更新…';
+    try {
+      const resp = await fetch(`./sw.js?t=${Date.now()}`, { cache: 'no-store' });
+      if (!resp.ok) throw new Error('無法檢查更新');
+      const swText = await resp.text();
+      const m = swText.match(/const\s+CACHE_NAME\s*=\s*['"]([^'"]+)['"]/);
+      const remoteCache = m ? m[1] : '';
+      const hasUpdate = !!remoteCache && remoteCache !== APP_CACHE_VERSION;
+
+      $('updateBanner').classList.toggle('hidden', !hasUpdate);
+      if (manual && statusEl) {
+        statusEl.textContent = hasUpdate
+          ? `發現新版本（${remoteCache}），點上方「立即更新」即可套用。`
+          : `目前已是最新版本（v${APP_VERSION}）`;
+      }
+      if (hasUpdate && manual) {
+        $('settingsModal').classList.add('hidden');
+      }
+      return hasUpdate;
+    } catch (e) {
+      if (manual && statusEl) statusEl.textContent = '檢查失敗，請確認網路連線。';
+      return false;
+    }
+  }
+
+  async function applyAppUpdate() {
+    const btn = $('btnApplyUpdate');
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = '更新中…';
+    }
+    try {
+      if ('caches' in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map((k) => caches.delete(k)));
+      }
+      if ('serviceWorker' in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map((r) => r.update().catch(() => {})));
+      }
+    } catch (e) { /* proceed to reload */ }
+    const nextUrl = new URL(window.location.href);
+    nextUrl.searchParams.set('v', String(Date.now()));
+    window.location.replace(nextUrl.toString());
   }
 
   // ========================================================================
@@ -1302,6 +1364,16 @@
   // ========================================================================
 
   function init() {
+    // 若先前點擊「立即更新」帶有暫時 ?v= 參數，清掉保持網址乾淨
+    if (window.location.search.includes('v=')) {
+      const clean = new URL(window.location.href);
+      clean.searchParams.delete('v');
+      history.replaceState(null, '', clean.pathname + clean.search + clean.hash);
+    }
+
+    const verEl = $('appVersionText');
+    if (verEl) verEl.textContent = `目前版本：v${APP_VERSION}`;
+
     applyTheme();
     consumeSetupHash();
     loadCache();
@@ -1316,8 +1388,21 @@
     }
 
     if ('serviceWorker' in navigator && location.protocol === 'https:') {
-      navigator.serviceWorker.register('./sw.js').catch(() => { /* ignore */ });
+      navigator.serviceWorker.register('./sw.js').then((reg) => {
+        reg.addEventListener('updatefound', () => {
+          const nw = reg.installing;
+          if (!nw) return;
+          nw.addEventListener('statechange', () => {
+            if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+              $('updateBanner').classList.remove('hidden');
+            }
+          });
+        });
+      }).catch(() => { /* ignore */ });
     }
+
+    // 啟動後靜默檢查一次是否有新版
+    checkForAppUpdate(false);
   }
 
   document.addEventListener('DOMContentLoaded', init);
