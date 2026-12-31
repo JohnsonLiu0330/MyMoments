@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="MyMoments" />
+  <meta name="theme-color" content="#F6F5F1" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)" />
+  <title>MyMoments</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="stylesheet" href="./styles.css?v=1.0.0" />
+</head>
+<body>
+  <!-- ==================== LOCK SCREEN (Hidden unless enabled & locked) ==================== -->
+  <div id="lockScreen" class="lock-overlay hidden" aria-modal="true" role="dialog">
+    <div class="lock-card glass">
+      <div class="lock-brand">
+        <span class="lock-dot"></span>
+        <h1>MyMoments</h1>
+        <p id="lockHint" class="lock-hint">請驗證身分以開啟筆記</p>
+      </div>
+
+      <!-- PIN Mode -->
+      <div id="lockPinPane" class="lock-pin-pane hidden">
+        <div id="pinDots" class="pin-dots" aria-label="PIN 輸入狀態"></div>
+        <p id="pinError" class="form-error hidden"></p>
+        <div class="pin-keypad">
+          <button type="button" class="pin-key" data-digit="1">1</button>
+          <button type="button" class="pin-key" data-digit="2">2</button>
+          <button type="button" class="pin-key" data-digit="3">3</button>
+          <button type="button" class="pin-key" data-digit="4">4</button>
+          <button type="button" class="pin-key" data-digit="5">5</button>
+          <button type="button" class="pin-key" data-digit="6">6</button>
+          <button type="button" class="pin-key" data-digit="7">7</button>
+          <button type="button" class="pin-key" data-digit="8">8</button>
+          <button type="button" class="pin-key" data-digit="9">9</button>
+          <button type="button" class="pin-key pin-key-ghost" data-action="clear">清除</button>
+          <button type="button" class="pin-key" data-digit="0">0</button>
+          <button type="button" class="pin-key pin-key-ghost" data-action="backspace" aria-label="退格">⌫</button>
+        </div>
+      </div>
+
+      <!-- Biometric Mode -->
+      <div id="lockBioPane" class="lock-bio-pane hidden">
+        <button id="btnBioUnlock" type="button" class="btn-primary lock-bio-btn">
+          使用 Face ID / Touch ID 解鎖
+        </button>
+        <p id="bioError" class="form-error hidden"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN APP SHELL ==================== -->
+  <div id="appShell" class="app-shell">
+    <!-- Top Header -->
+    <header class="app-header glass">
+      <div class="header-row">
+        <div class="brand-group">
+          <h1 class="app-title">MyMoments</h1>
+          <span id="ownerBadge" class="owner-label hidden"></span>
+        </div>
+        <div class="header-actions">
+          <button id="btnRandomStroll" class="icon-btn" type="button" title="隨手翻閱一則舊筆記" aria-label="隨手翻閱">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+          </button>
+          <button id="btnToggleSearch" class="icon-btn" type="button" title="搜尋筆記" aria-label="搜尋">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>
+          </button>
+          <button id="btnSyncNow" class="icon-btn" type="button" title="同步雲端資料" aria-label="同步">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+          </button>
+          <button id="btnOpenSettings" class="icon-btn" type="button" title="設定與分享" aria-label="設定">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Expandable Search Bar -->
+      <div id="searchBar" class="search-bar hidden">
+        <input id="searchInput" type="search" placeholder="搜尋文字、#標籤、情緒或日期…" autocomplete="off" />
+        <button id="btnClearSearch" type="button" class="text-btn">清除</button>
+      </div>
+
+      <!-- Primary View Tabs -->
+      <nav class="tab-strip" aria-label="檢視切換">
+        <button type="button" class="tab-btn active" data-tab="timeline">時間線</button>
+        <button type="button" class="tab-btn" data-tab="starred">星標</button>
+        <button type="button" class="tab-btn" data-tab="countdown">倒數</button>
+        <button type="button" class="tab-btn" data-tab="insights">AI 指引</button>
+      </nav>
+
+      <!-- Subtle Category Filter Chips (only on timeline/starred) -->
+      <div id="categoryFilterRow" class="filter-row"></div>
+    </header>
+
+    <!-- Main Scrollable Content -->
+    <main id="mainContent" class="main-content">
+      <div id="syncBanner" class="sync-banner hidden"></div>
+      <div id="onboardingBanner" class="onboarding-card hidden">
+        <p class="onboarding-title">目前為本機體驗模式</p>
+        <p class="onboarding-desc">筆記會先安全存在這支手機上；到「設定」貼上 GAS 網址與 Token 後即可跨裝置同步，並開放給 AI 讀取分析。</p>
+        <div class="onboarding-actions">
+          <button id="btnOnboardingSettings" type="button" class="btn-primary btn-sm">設定雲端同步</button>
+          <button id="btnDismissOnboarding" type="button" class="text-btn">先隨手試寫</button>
+        </div>
+      </div>
+
+      <!-- Timeline / Starred / Countdown / Insights rendered here -->
+      <section id="feedContainer" class="feed-container" aria-live="polite"></section>
+    </main>
+
+    <!-- ==================== ALL-IN-ONE MINIMAL QUICK COMPOSER ==================== -->
+    <footer class="composer-wrap glass">
+      <form id="quickComposer" class="quick-composer" autocomplete="off">
+        <button id="btnOpenFullComposer" type="button" class="composer-plus" title="展開進階選項（標題、分類、照片、倒數日）" aria-label="展開更多選項">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+        <textarea id="quickInput" rows="1" placeholder="隨手記下此刻…" enterkeyhint="send"></textarea>
+        <button id="btnQuickSend" type="submit" class="composer-send" title="儲存筆記" aria-label="儲存">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+        </button>
+      </form>
+    </footer>
+  </div>
+
+  <!-- ==================== FULL EDITOR SHEET (CREATE / EDIT) ==================== -->
+  <div id="editorModal" class="sheet-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="editorTitle">
+    <div class="sheet-panel">
+      <div class="sheet-header">
+        <button id="btnCloseEditor" type="button" class="text-btn">取消</button>
+        <h2 id="editorTitle">新筆記</h2>
+        <button id="btnSaveEditor" type="button" class="btn-save">儲存</button>
+      </div>
+      <div class="sheet-body">
+        <input id="editId" type="hidden" />
+        <label class="field">
+          <span class="field-label">標題（選填）</span>
+          <input id="editTitle" type="text" placeholder="留空也可以，直接寫下面就好" />
+        </label>
+        <label class="field">
+          <span class="field-label">內容</span>
+          <textarea id="editDetails" rows="5" placeholder="用自己的話記下來…"></textarea>
+        </label>
+        <div class="field-row">
+          <label class="field">
+            <span class="field-label">日期與時間</span>
+            <input id="editDate" type="datetime-local" />
+          </label>
+          <label class="field">
+            <span class="field-label">分類（選填）</span>
+            <select id="editCategory"></select>
+          </label>
+        </div>
+
+        <div class="field">
+          <span class="field-label">此刻狀態（選填，供未來 AI 分析）</span>
+          <div id="editMoodChips" class="chip-group"></div>
+        </div>
+
+        <label class="field">
+          <span class="field-label">標籤（選填，用逗號或空格分隔）</span>
+          <input id="editTags" type="text" placeholder="例如：育兒, 閱讀, 通勤" />
+        </label>
+
+        <!-- Dual-track Photos -->
+        <div class="field">
+          <span class="field-label">照片附件（選填，雙軌支援）</span>
+          <div class="photo-actions-row">
+            <button id="btnAddGPhotoToggle" type="button" class="btn-outline btn-sm">貼 Google 相簿連結</button>
+            <label class="btn-outline btn-sm file-btn">
+              上傳輕量縮圖
+              <input id="editPhotoFile" type="file" accept="image/*" multiple hidden />
+            </label>
+          </div>
+          <div id="gphotoInputRow" class="gphoto-row hidden">
+            <input id="gphotoUrlInput" type="url" placeholder="https://photos.app.goo.gl/..." />
+            <button id="btnAttachGPhoto" type="button" class="btn-primary btn-sm">加入</button>
+          </div>
+          <div id="editPhotosPreview" class="photo-preview-strip"></div>
+        </div>
+
+        <!-- Optional Toggles -->
+        <div class="toggle-group">
+          <label class="toggle-row">
+            <span>星標精選</span>
+            <input id="editStarred" type="checkbox" />
+          </label>
+          <label class="toggle-row">
+            <span>設為倒數日（標記重要日期）</span>
+            <input id="editCountdown" type="checkbox" />
+          </label>
+          <label id="syncCalendarRow" class="toggle-row hidden">
+            <span>同步寫入「家庭」Google 行事曆</span>
+            <input id="editSyncCalendar" type="checkbox" />
+          </label>
+        </div>
+
+        <div id="editorFooterActions" class="editor-danger hidden">
+          <button id="btnDeleteEvent" type="button" class="btn-danger-text">移至回收桶</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== RANDOM STROLL MODAL ==================== -->
+  <div id="strollModal" class="sheet-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="strollTitle">
+    <div class="sheet-panel sheet-compact">
+      <div class="sheet-header">
+        <button id="btnCloseStroll" type="button" class="text-btn">關閉</button>
+        <h2 id="strollTitle">隨手翻閱</h2>
+        <button id="btnNextStroll" type="button" class="btn-save">再翻一則</button>
+      </div>
+      <div id="strollBody" class="sheet-body stroll-body"></div>
+    </div>
+  </div>
+
+  <!-- ==================== SETTINGS / SHARING / ZIP IMPORT MODAL ==================== -->
+  <div id="settingsModal" class="sheet-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="sheet-panel">
+      <div class="sheet-header">
+        <button id="btnCloseSettings" type="button" class="text-btn">完成</button>
+        <h2 id="settingsTitle">設定</h2>
+        <span class="header-spacer"></span>
+      </div>
+      <div class="sheet-body settings-body">
+        <!-- Connection -->
+        <section class="settings-section">
+          <h3>雲端同步連線</h3>
+          <p class="settings-note">貼上你的 GAS Web App 網址與個人 Token，資料將獨立存放在你的 Google 試算表中。</p>
+          <label class="field">
+            <span class="field-label">GAS 網址（結尾為 /exec）</span>
+            <input id="cfgGasUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+          </label>
+          <label class="field">
+            <span class="field-label">個人存取 Token</span>
+            <input id="cfgToken" type="password" placeholder="輸入專屬密鑰" />
+          </label>
+          <div class="settings-btn-row">
+            <button id="btnSaveConn" type="button" class="btn-primary btn-sm">儲存並測試連線</button>
+            <button id="btnDisconnectConn" type="button" class="btn-outline btn-sm">清除連線</button>
+          </div>
+          <p id="connStatus" class="status-text"></p>
+        </section>
+
+        <!-- Family Share Link Generator -->
+        <section class="settings-section">
+          <h3>分享給家人（一鍵開通）</h3>
+          <p class="settings-note">在 GAS 的 <code>USERS[]</code> 新增家人專屬 Token 後，產生連結傳給對方，點開即可自動完成設定。</p>
+          <label class="field">
+            <span class="field-label">家人稱呼</span>
+            <input id="shareName" type="text" placeholder="例如：太太" />
+          </label>
+          <label class="field">
+            <span class="field-label">家人專屬 Token</span>
+            <input id="shareToken" type="text" placeholder="填入該家人於 USERS[] 的 Token" />
+          </label>
+          <div class="settings-btn-row">
+            <button id="btnCopyShareLink" type="button" class="btn-outline btn-sm">產生並複製專屬連結</button>
+          </div>
+          <p id="shareStatus" class="status-text"></p>
+        </section>
+
+        <!-- Appearance -->
+        <section class="settings-section">
+          <h3>外觀主題</h3>
+          <div id="themeSegmented" class="segmented">
+            <button type="button" data-theme="system">跟隨系統</button>
+            <button type="button" data-theme="light">淺色</button>
+            <button type="button" data-theme="dark">深色</button>
+          </div>
+        </section>
+
+        <!-- Single-Choice Security Lock -->
+        <section class="settings-section">
+          <h3>隱私鎖屏（擇一）</h3>
+          <div id="lockSegmented" class="segmented">
+            <button type="button" data-lock="off">關閉</button>
+            <button type="button" data-lock="pin">PIN 碼</button>
+            <button type="button" data-lock="webauthn">Face ID</button>
+          </div>
+          <div id="pinSetupBox" class="pin-setup-box hidden">
+            <input id="newPinInput" type="password" inputmode="numeric" maxlength="6" placeholder="輸入 4–6 碼數字 PIN" />
+            <button id="btnSavePin" type="button" class="btn-primary btn-sm">設定 PIN</button>
+          </div>
+          <p id="lockStatus" class="status-text"></p>
+        </section>
+
+        <!-- Categories -->
+        <section class="settings-section">
+          <h3>分類管理</h3>
+          <div id="categoryManageList" class="manage-list"></div>
+          <div class="gphoto-row">
+            <input id="newCatName" type="text" placeholder="新增分類名稱" />
+            <button id="btnAddCategory" type="button" class="btn-outline btn-sm">新增</button>
+          </div>
+        </section>
+
+        <!-- Stillline ZIP Importer -->
+        <section class="settings-section">
+          <h3>舊 Stillline ZIP 匯入</h3>
+          <p class="settings-note">直接於手機或電腦解析 Stillline 匯出的 `.zip` 檔，確認筆數後分批上傳。</p>
+          <div class="settings-btn-row">
+            <label class="btn-outline btn-sm file-btn">
+              選擇 ZIP 備份檔
+              <input id="zipFileInput" type="file" accept=".zip,application/zip" hidden />
+            </label>
+          </div>
+          <div id="zipPreviewBox" class="zip-preview hidden"></div>
+          <p id="zipStatus" class="status-text"></p>
+        </section>
+
+        <!-- Trash -->
+        <section class="settings-section">
+          <h3>回收桶（<span id="trashCount">0</span>）</h3>
+          <div id="trashList" class="manage-list"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== LIGHTBOX ==================== -->
+  <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true" aria-label="照片檢視">
+    <button id="btnCloseLightbox" type="button" class="lightbox-close" aria-label="關閉">×</button>
+    <div id="lightboxStage" class="lightbox-stage">
+      <img id="lightboxImg" src="" alt="筆記照片" />
+    </div>
+    <div class="lightbox-footer">
+      <button id="btnLightboxPrev" type="button" class="icon-btn-light" aria-label="上一張">‹</button>
+      <span id="lightboxCounter" class="lightbox-counter">1 / 1</span>
+      <button id="btnLightboxNext" type="button" class="icon-btn-light" aria-label="下一張">›</button>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <script src="./vendor/jszip.min.js" defer></script>
+  <script src="./js/api.js?v=1.0.0" defer></script>
+  <script src="./js/auth-lock.js?v=1.0.0" defer></script>
+  <script src="./js/image-utils.js?v=1.0.0" defer></script>
+  <script src="./js/zip-importer.js?v=1.0.0" defer></script>
+  <script src="./app.js?v=1.0.0" defer></script>
+</body>
+</html>
