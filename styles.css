@@ -1,6 +1,6 @@
 /* ==========================================================================
-   MyMoments — Apple Native Light/Dark Minimalist Timeline
-   Palette: warm archival paper (light) / calm obsidian (dark) + botanical accent
+   隨手記 — Apple Native Light/Dark Minimalist Timeline & Skin System
+   Skins: paper · pure · grid · glass (Liquid Glass) · tint · photo
    ========================================================================== */
 
 :root {
@@ -20,6 +20,8 @@
   --cat-sage: #4f7a65;
   --cat-amber: #a87636;
   --cat-slate: #586c80;
+  --card-blur: 0px;
+  --card-border: rgba(27, 27, 29, 0.09);
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
   --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.10);
   --radius-sm: 10px;
@@ -27,6 +29,8 @@
   --radius-lg: 22px;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --custom-tint: #e9efe8;
+  --scrim-alpha: 0.58;
   --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang TC", "Noto Sans TC", "Helvetica Neue", sans-serif;
 }
 
@@ -72,6 +76,284 @@
   --cat-slate: #8da3b9;
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
   --shadow-md: 0 16px 40px rgba(0, 0, 0, 0.48);
+}
+
+/* ==================== Skins & Background Layers ==================== */
+
+.bg-layer, .bg-scrim {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -2;
+}
+
+.bg-layer {
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  transition: opacity 0.25s ease;
+}
+
+.bg-scrim {
+  z-index: -1;
+  transition: background 0.25s ease;
+}
+
+/* Skin: Pure White / Pure OLED Black */
+:root[data-skin="pure"] {
+  --bg: #ffffff;
+  --surface: #f7f7f8;
+  --surface-glass: rgba(255, 255, 255, 0.86);
+}
+:root[data-skin="pure"][data-theme="dark"] {
+  --bg: #000000;
+  --surface: #141416;
+  --surface-glass: rgba(0, 0, 0, 0.84);
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-skin="pure"]:not([data-theme="light"]) {
+    --bg: #000000;
+    --surface: #141416;
+    --surface-glass: rgba(0, 0, 0, 0.84);
+  }
+}
+
+/* Skin: Notebook Grid Paper */
+:root[data-skin="grid"] {
+  --bg: #f5efe1;
+  --surface: rgba(255, 252, 245, 0.90);
+  --surface-glass: rgba(245, 239, 225, 0.86);
+  --line: rgba(94, 80, 58, 0.14);
+  --axis: rgba(94, 80, 58, 0.24);
+}
+:root[data-skin="grid"] .bg-layer {
+  background-image:
+    linear-gradient(to right, rgba(94, 80, 58, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(94, 80, 58, 0.08) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+:root[data-skin="grid"][data-theme="dark"] {
+  --bg: #171a1f;
+  --surface: rgba(29, 34, 41, 0.88);
+  --surface-glass: rgba(23, 26, 31, 0.86);
+}
+:root[data-skin="grid"][data-theme="dark"] .bg-layer {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-skin="grid"]:not([data-theme="light"]) {
+    --bg: #171a1f;
+    --surface: rgba(29, 34, 41, 0.88);
+    --surface-glass: rgba(23, 26, 31, 0.86);
+  }
+  :root[data-skin="grid"]:not([data-theme="light"]) .bg-layer {
+    background-image:
+      linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  }
+}
+
+/* Skin: Liquid Glass (Apple-style frosted translucent surfaces) */
+:root[data-skin="glass"] {
+  --surface: rgba(255, 255, 255, 0.56);
+  --surface-glass: rgba(255, 255, 255, 0.48);
+  --card-blur: 22px;
+  --card-border: rgba(255, 255, 255, 0.65);
+  --shadow-sm: 0 6px 24px rgba(31, 45, 39, 0.08);
+}
+:root[data-skin="glass"] .bg-layer {
+  background:
+    radial-gradient(ellipse at 12% 10%, #dcebe4 0%, transparent 55%),
+    radial-gradient(ellipse at 88% 18%, #e8e2d5 0%, transparent 52%),
+    radial-gradient(ellipse at 50% 92%, #d9e4ee 0%, transparent 58%),
+    #edf1ee;
+}
+:root[data-skin="glass"] .entry-card,
+:root[data-skin="glass"] .countdown-card,
+:root[data-skin="glass"] .insight-card,
+:root[data-skin="glass"] .quick-composer {
+  backdrop-filter: saturate(170%) blur(var(--card-blur));
+  -webkit-backdrop-filter: saturate(170%) blur(var(--card-blur));
+  border-color: var(--card-border);
+}
+:root[data-skin="glass"][data-theme="dark"] {
+  --surface: rgba(34, 38, 44, 0.52);
+  --surface-glass: rgba(20, 23, 28, 0.55);
+  --card-border: rgba(255, 255, 255, 0.14);
+}
+:root[data-skin="glass"][data-theme="dark"] .bg-layer {
+  background:
+    radial-gradient(ellipse at 16% 12%, #1e332d 0%, transparent 55%),
+    radial-gradient(ellipse at 86% 20%, #2a2433 0%, transparent 52%),
+    radial-gradient(ellipse at 50% 90%, #1d2836 0%, transparent 58%),
+    #0e1013;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-skin="glass"]:not([data-theme="light"]) {
+    --surface: rgba(34, 38, 44, 0.52);
+    --surface-glass: rgba(20, 23, 28, 0.55);
+    --card-border: rgba(255, 255, 255, 0.14);
+  }
+  :root[data-skin="glass"]:not([data-theme="light"]) .bg-layer {
+    background:
+      radial-gradient(ellipse at 16% 12%, #1e332d 0%, transparent 55%),
+      radial-gradient(ellipse at 86% 20%, #2a2433 0%, transparent 52%),
+      radial-gradient(ellipse at 50% 90%, #1d2836 0%, transparent 58%),
+      #0e1013;
+  }
+}
+
+/* Skin: Custom Morandi Tint Color */
+:root[data-skin="tint"] {
+  --bg: var(--custom-tint);
+  --surface: rgba(255, 255, 255, 0.78);
+  --surface-glass: color-mix(in srgb, var(--custom-tint) 82%, transparent);
+}
+:root[data-skin="tint"][data-theme="dark"] {
+  --bg: color-mix(in srgb, var(--custom-tint) 16%, #111214);
+  --surface: rgba(28, 30, 34, 0.88);
+  --surface-glass: rgba(20, 22, 26, 0.84);
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-skin="tint"]:not([data-theme="light"]) {
+    --bg: color-mix(in srgb, var(--custom-tint) 16%, #111214);
+    --surface: rgba(28, 30, 34, 0.88);
+    --surface-glass: rgba(20, 22, 26, 0.84);
+  }
+}
+
+/* Skin: Custom Background Photo with Contrast Scrim */
+:root[data-skin="photo"] {
+  --surface: rgba(255, 255, 255, 0.74);
+  --surface-glass: rgba(248, 248, 246, 0.68);
+  --card-blur: 16px;
+}
+:root[data-skin="photo"] .bg-scrim {
+  background: rgba(246, 245, 241, var(--scrim-alpha));
+}
+:root[data-skin="photo"] .entry-card,
+:root[data-skin="photo"] .countdown-card,
+:root[data-skin="photo"] .insight-card,
+:root[data-skin="photo"] .quick-composer {
+  backdrop-filter: saturate(150%) blur(var(--card-blur));
+  -webkit-backdrop-filter: saturate(150%) blur(var(--card-blur));
+}
+:root[data-skin="photo"][data-theme="dark"] {
+  --surface: rgba(24, 26, 30, 0.72);
+  --surface-glass: rgba(18, 20, 24, 0.68);
+}
+:root[data-skin="photo"][data-theme="dark"] .bg-scrim {
+  background: rgba(12, 13, 16, var(--scrim-alpha));
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-skin="photo"]:not([data-theme="light"]) {
+    --surface: rgba(24, 26, 30, 0.72);
+    --surface-glass: rgba(18, 20, 24, 0.68);
+  }
+  :root[data-skin="photo"]:not([data-theme="light"]) .bg-scrim {
+    background: rgba(12, 13, 16, var(--scrim-alpha));
+  }
+}
+
+/* Skin Picker UI inside Settings */
+.skin-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.skin-card {
+  border: 1.5px solid var(--line);
+  background: var(--bg);
+  border-radius: 12px;
+  padding: 8px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 12px;
+}
+
+.skin-card.active {
+  border-color: var(--accent);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.skin-swatch {
+  width: 100%;
+  height: 30px;
+  border-radius: 7px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  display: block;
+}
+
+.swatch-paper { background: #f6f5f1; }
+.swatch-pure { background: linear-gradient(135deg, #ffffff 50%, #141416 50%); }
+.swatch-grid {
+  background-color: #f5efe1;
+  background-image:
+    linear-gradient(to right, rgba(94, 80, 58, 0.18) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(94, 80, 58, 0.18) 1px, transparent 1px);
+  background-size: 8px 8px;
+}
+.swatch-glass {
+  background:
+    radial-gradient(circle at 25% 30%, #b8ddd0, transparent 60%),
+    radial-gradient(circle at 75% 70%, #c8d8eb, transparent 60%),
+    #edf1ee;
+}
+.swatch-tint { background: linear-gradient(90deg, #e9efe8, #e7eef4, #f2ebe1, #eeeaf4); }
+.swatch-photo {
+  background: linear-gradient(135deg, #647b74, #8b9aa8 55%, #b5a795);
+}
+
+.skin-subpanel {
+  padding-top: 6px;
+}
+
+.tint-swatches {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.tint-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid rgba(0, 0, 0, 0.12);
+  cursor: pointer;
+  padding: 0;
+}
+
+.tint-dot.active {
+  border-color: var(--accent);
+  transform: scale(1.1);
+}
+
+.tint-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.tint-picker input[type="color"] {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
 }
 
 *, *::before, *::after {

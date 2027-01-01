@@ -1,6 +1,6 @@
 {
-  "name": "MyMoments",
-  "short_name": "MyMoments",
+  "name": "隨手記",
+  "short_name": "隨手記",
   "description": "All-in-One 極簡隨身時間線筆記本：單一入口隨手記、雙軌照片、隨手翻閱、倒數日與 AI 生活指引。",
   "start_url": "./",
   "display": "standalone",

@@ -6,22 +6,26 @@
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="MyMoments" />
+  <meta name="apple-mobile-web-app-title" content="隨手記" />
   <meta name="theme-color" content="#F6F5F1" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)" />
-  <title>MyMoments</title>
+  <title>隨手記</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="apple-touch-icon" href="./icon.svg" />
-  <link rel="stylesheet" href="./styles.css?v=1.0.4" />
+  <link rel="stylesheet" href="./styles.css?v=1.1.0" />
 </head>
 <body>
+  <!-- Background Layer (for Liquid Glass & Custom Photo skins) -->
+  <div id="bgLayer" class="bg-layer" aria-hidden="true"></div>
+  <div id="bgScrim" class="bg-scrim" aria-hidden="true"></div>
+
   <!-- ==================== LOCK SCREEN (Hidden unless enabled & locked) ==================== -->
   <div id="lockScreen" class="lock-overlay hidden" aria-modal="true" role="dialog">
     <div class="lock-card glass">
       <div class="lock-brand">
         <span class="lock-dot"></span>
-        <h1>MyMoments</h1>
+        <h1>隨手記</h1>
         <p id="lockHint" class="lock-hint">請驗證身分以開啟筆記</p>
       </div>
 
@@ -61,7 +65,7 @@
     <header class="app-header glass">
       <div class="header-row">
         <div class="brand-group">
-          <h1 class="app-title">MyMoments</h1>
+          <h1 class="app-title">隨手記</h1>
           <span id="ownerBadge" class="owner-label hidden"></span>
         </div>
         <div class="header-actions">
@@ -269,13 +273,69 @@
           <p id="shareStatus" class="status-text"></p>
         </section>
 
-        <!-- Appearance -->
+        <!-- Appearance & Background Skins -->
         <section class="settings-section">
-          <h3>外觀主題</h3>
+          <h3>外觀與佈景</h3>
           <div id="themeSegmented" class="segmented">
             <button type="button" data-theme="system">跟隨系統</button>
             <button type="button" data-theme="light">淺色</button>
             <button type="button" data-theme="dark">深色</button>
+          </div>
+          <div class="field-label" style="margin-top:4px;">風格佈景</div>
+          <div id="skinGrid" class="skin-grid">
+            <button type="button" class="skin-card" data-skin="paper">
+              <span class="skin-swatch swatch-paper"></span>
+              <span class="skin-name">經典紙感</span>
+            </button>
+            <button type="button" class="skin-card" data-skin="pure">
+              <span class="skin-swatch swatch-pure"></span>
+              <span class="skin-name">純淨白黑</span>
+            </button>
+            <button type="button" class="skin-card" data-skin="grid">
+              <span class="skin-swatch swatch-grid"></span>
+              <span class="skin-name">手帳方格</span>
+            </button>
+            <button type="button" class="skin-card" data-skin="glass">
+              <span class="skin-swatch swatch-glass"></span>
+              <span class="skin-name">液態玻璃</span>
+            </button>
+            <button type="button" class="skin-card" data-skin="tint">
+              <span class="skin-swatch swatch-tint"></span>
+              <span class="skin-name">莫蘭迪色</span>
+            </button>
+            <button type="button" class="skin-card" data-skin="photo">
+              <span class="skin-swatch swatch-photo"></span>
+              <span class="skin-name">背景照片</span>
+            </button>
+          </div>
+
+          <!-- Tint Color Sub-options -->
+          <div id="skinTintOptions" class="skin-subpanel hidden">
+            <div class="tint-swatches">
+              <button type="button" class="tint-dot" data-tint="#e9efe8" style="background:#e9efe8" title="霧鼠尾草" aria-label="霧鼠尾草"></button>
+              <button type="button" class="tint-dot" data-tint="#e7eef4" style="background:#e7eef4" title="海鹽藍" aria-label="海鹽藍"></button>
+              <button type="button" class="tint-dot" data-tint="#f2ebe1" style="background:#f2ebe1" title="燕麥暖棕" aria-label="燕麥暖棕"></button>
+              <button type="button" class="tint-dot" data-tint="#eeeaf4" style="background:#eeeaf4" title="暮光薰衣草" aria-label="暮光薰衣草"></button>
+              <label class="tint-picker" title="自訂顏色">
+                <span>自訂</span>
+                <input id="skinTintColor" type="color" value="#e9efe8" />
+              </label>
+            </div>
+          </div>
+
+          <!-- Custom Photo Sub-options -->
+          <div id="skinPhotoOptions" class="skin-subpanel hidden">
+            <div class="settings-btn-row">
+              <label class="btn-outline btn-sm file-btn">
+                選擇背景照片
+                <input id="skinPhotoInput" type="file" accept="image/*" hidden />
+              </label>
+              <button id="btnClearSkinPhoto" type="button" class="text-btn btn-sm">移除照片</button>
+            </div>
+            <label class="field" style="margin-top:8px;">
+              <span class="field-label">背景遮罩濃淡（確保文字清晰）</span>
+              <input id="skinScrimRange" type="range" min="0.2" max="0.88" step="0.04" value="0.58" />
+            </label>
           </div>
         </section>
 
@@ -329,7 +389,7 @@
         <section class="settings-section">
           <h3>版本與更新</h3>
           <div class="settings-version-row">
-            <span id="appVersionText" class="settings-note">目前版本：v1.0.4</span>
+            <span id="appVersionText" class="settings-note">目前版本：v1.1.0</span>
             <button id="btnCheckUpdate" type="button" class="btn-outline btn-sm">檢查更新</button>
           </div>
           <p id="updateStatus" class="status-text"></p>
@@ -354,9 +414,9 @@
   <!-- Toast -->
   <div id="toast" class="toast hidden" role="status"></div>
 
-  <script src="./js/api.js?v=1.0.4" defer></script>
-  <script src="./js/auth-lock.js?v=1.0.4" defer></script>
-  <script src="./js/image-utils.js?v=1.0.4" defer></script>
-  <script src="./app.js?v=1.0.4" defer></script>
+  <script src="./js/api.js?v=1.1.0" defer></script>
+  <script src="./js/auth-lock.js?v=1.1.0" defer></script>
+  <script src="./js/image-utils.js?v=1.1.0" defer></script>
+  <script src="./app.js?v=1.1.0" defer></script>
 </body>
 </html>

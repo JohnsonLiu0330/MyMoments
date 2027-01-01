@@ -2,13 +2,14 @@
  * MyMoments — All-in-One 極簡時間線筆記本主程式
  */
 (function () {
-  const APP_VERSION = '1.0.4';
-  const APP_CACHE_VERSION = 'mymoments-shell-v6';
+  const APP_VERSION = '1.1.0';
+  const APP_CACHE_VERSION = 'mymoments-shell-v7';
 
   const KEYS = {
     CONN: 'mymoments_conn_v1',
     DATA: 'mymoments_cache_v1',
     THEME: 'mymoments_theme_v1',
+    SKIN: 'mymoments_skin_v1',
     ONBOARD_DISMISSED: 'mymoments_onboard_dismissed_v1'
   };
 
@@ -181,6 +182,47 @@
     document.querySelectorAll('#themeSegmented button').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.theme === t);
     });
+  }
+
+  function loadSkin() {
+    return loadJson(KEYS.SKIN, { skin: 'paper', tint: '#e9efe8', photo: '', scrim: 0.58 });
+  }
+
+  function saveSkin(cfg) {
+    saveJson(KEYS.SKIN, cfg);
+  }
+
+  function applySkin(partial) {
+    const cfg = Object.assign(loadSkin(), partial || {});
+    saveSkin(cfg);
+    document.documentElement.setAttribute('data-skin', cfg.skin || 'paper');
+    document.documentElement.style.setProperty('--custom-tint', cfg.tint || '#e9efe8');
+    document.documentElement.style.setProperty('--scrim-alpha', String(cfg.scrim !== undefined ? cfg.scrim : 0.58));
+
+    const bgLayer = $('bgLayer');
+    if (bgLayer) {
+      if (cfg.skin === 'photo' && cfg.photo) {
+        bgLayer.style.backgroundImage = `url("${cfg.photo}")`;
+      } else {
+        bgLayer.style.backgroundImage = '';
+      }
+    }
+
+    document.querySelectorAll('#skinGrid .skin-card').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.skin === cfg.skin);
+    });
+    document.querySelectorAll('.tint-dot').forEach((dot) => {
+      dot.classList.toggle('active', (dot.dataset.tint || '').toLowerCase() === (cfg.tint || '').toLowerCase());
+    });
+    const tintInput = $('skinTintColor');
+    if (tintInput && cfg.tint) tintInput.value = cfg.tint;
+    const scrimRange = $('skinScrimRange');
+    if (scrimRange) scrimRange.value = String(cfg.scrim !== undefined ? cfg.scrim : 0.58);
+
+    const tintBox = $('skinTintOptions');
+    if (tintBox) tintBox.classList.toggle('hidden', cfg.skin !== 'tint');
+    const photoBox = $('skinPhotoOptions');
+    if (photoBox) photoBox.classList.toggle('hidden', cfg.skin !== 'photo');
   }
 
   function showLockIfNeeded(force) {
@@ -1082,9 +1124,38 @@
       }
     });
 
-    // Theme
+    // Theme & Skins
     document.querySelectorAll('#themeSegmented button').forEach((btn) => {
       btn.addEventListener('click', () => applyTheme(btn.dataset.theme));
+    });
+    document.querySelectorAll('#skinGrid .skin-card').forEach((btn) => {
+      btn.addEventListener('click', () => applySkin({ skin: btn.dataset.skin }));
+    });
+    document.querySelectorAll('.tint-dot').forEach((dot) => {
+      dot.addEventListener('click', () => applySkin({ skin: 'tint', tint: dot.dataset.tint }));
+    });
+    $('skinTintColor').addEventListener('input', (e) => {
+      applySkin({ skin: 'tint', tint: e.target.value });
+    });
+    $('skinScrimRange').addEventListener('input', (e) => {
+      applySkin({ scrim: Number(e.target.value) });
+    });
+    $('skinPhotoInput').addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        const compressed = await window.MyMomentsImages.compressImageFile(file, 1200, 0.72);
+        applySkin({ skin: 'photo', photo: compressed.dataUrl });
+        showToast('已套用背景照片（僅存於本機）');
+      } catch (err) {
+        showToast('圖片處理失敗');
+      } finally {
+        e.target.value = '';
+      }
+    });
+    $('btnClearSkinPhoto').addEventListener('click', () => {
+      applySkin({ skin: 'paper', photo: '' });
+      showToast('已移除背景照片');
     });
 
     // Single-Choice Lock
@@ -1375,6 +1446,7 @@
     if (verEl) verEl.textContent = `目前版本：v${APP_VERSION}`;
 
     applyTheme();
+    applySkin();
     consumeSetupHash();
     loadCache();
     wireEvents();
